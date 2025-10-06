@@ -15,6 +15,7 @@ import Package from "./pages/admin/Packages";
 import Contacts from "./pages/admin/Contacts";
 import Users from "./pages/admin/Users";
 import AdminBookings from "./pages/admin/Bookings";
+import Footer from "./components/Footer";
 
 function App() {
   return (
@@ -108,6 +109,7 @@ function App() {
           } />
         </Routes>
       </div>
+      <Footer/>
     </Router>
   );
 }
