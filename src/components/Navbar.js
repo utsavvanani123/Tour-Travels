@@ -1,22 +1,73 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getUserRole } from "../utility/auth";
 import { logout } from "../store/userActions";
 import { FaRegCalendarAlt, FaSearch } from "react-icons/fa";
+import { searchPackages } from "../containers/Packages/action";
 
 function Navbar() {
   const dispatch = useDispatch();
   const { isLoggedIn, user } = useSelector((state) => state.user);
   const bookingCount = useSelector((state) => state.booking?.count ?? 0);
-  console.log(bookingCount)
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const role = getUserRole();
   const token = localStorage.getItem("token");
   const currentUser = user || JSON.parse(localStorage.getItem("user"));
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const trimmedQuery = searchQuery.trim();
+
+    if (!trimmedQuery) {
+      setSearchResults([]);
+      setSearchError("");
+      setIsSearching(false);
+      return;
+    }
+
+    let isActive = true;
+
+    const fetchSearchResults = async () => {
+      try {
+        setIsSearching(true);
+        setSearchError("");
+        const results = await searchPackages(trimmedQuery);
+
+        if (!Array.isArray(results)) {
+          throw new Error("Invalid response format");
+        }
+
+        if (isActive) {
+          setSearchResults(results.slice(0, 6));
+        }
+      } catch (error) {
+        console.error("search failed", error);
+        if (isActive) {
+          setSearchError("Unable to fetch suggestions.");
+          setSearchResults([]);
+        }
+      } finally {
+        if (isActive) {
+          setIsSearching(false);
+        }
+      }
+    };
+
+    const debounceTimeout = setTimeout(() => {
+      fetchSearchResults();
+    }, 350);
+
+    return () => {
+      isActive = false;
+      clearTimeout(debounceTimeout);
+    };
+  }, [searchQuery]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -26,6 +77,17 @@ function Navbar() {
     setMenuOpen(false);
     navigate("/login");
   };
+
+  const handleSelectPackage = (pkgId) => {
+    setSearchQuery("");
+    setSearchResults([]);
+    setMenuOpen(false);
+    navigate(`/package/${pkgId}`);
+  };
+
+  const showSuggestions = useMemo(() => {
+    return searchQuery.trim().length > 0 && (isSearching || searchResults.length > 0 || searchError);
+  }, [isSearching, searchQuery, searchResults.length, searchError]);
 
   const userInitial = currentUser?.username?.[0]?.toUpperCase() || "U";
   const isUser = role === "user";
@@ -90,6 +152,57 @@ function Navbar() {
     </div>
   );
 
+  const renderSuggestions = (isMobile = false) => {
+    if (!showSuggestions) {
+      return null;
+    }
+
+    return (
+      <div
+        className={`absolute ${
+          isMobile ? "left-0 right-0" : "left-0"
+        } mt-2 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-40 max-h-80 overflow-y-auto`}
+      >
+        {isSearching ? (
+          <div className="px-4 py-3 text-sm text-gray-500">Searching...</div>
+        ) : searchError ? (
+          <div className="px-4 py-3 text-sm text-red-500">{searchError}</div>
+        ) : searchResults.length === 0 ? (
+          <div className="px-4 py-3 text-sm text-gray-500">No packages found.</div>
+        ) : (
+          searchResults.map((pkg) => (
+            <button
+              key={pkg._id || pkg.id}
+              type="button"
+              onClick={() => handleSelectPackage(pkg._id || pkg.id)}
+              className="w-full text-left px-4 py-3 hover:bg-blue-50 transition flex items-center gap-3"
+            >
+              {pkg.images?.length ? (
+                <img
+                  src={`${process.env.REACT_APP_BASE_URL?.replace(/\/api$/, "")}/${pkg.images[0]}`}
+                  alt={pkg.title}
+                  className="w-12 h-12 object-cover rounded-md"
+                />
+              ) : (
+                <div className="w-12 h-12 bg-gray-200 rounded-md flex items-center justify-center text-xs text-gray-500">
+                  No image
+                </div>
+              )}
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-gray-800 line-clamp-1">
+                  {pkg.title}
+                </span>
+                <span className="text-xs text-gray-500 line-clamp-2">
+                  {pkg.shortDescription || pkg.description || "Discover memorable experiences."}
+                </span>
+              </div>
+            </button>
+          ))
+        )}
+      </div>
+    );
+  };
+
   return (
     <nav className="bg-gray-100 shadow-md w-full z-50 fixed top-0 left-0 h-auto md:h-24">
       <div className="container mx-auto h-full px-4">
@@ -114,6 +227,7 @@ function Navbar() {
                   className="w-64 py-2 pl-10 pr-4 text-lg font-semibold rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
                 <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                {renderSuggestions(false)}
               </div>
 
               <Link
@@ -141,7 +255,6 @@ function Navbar() {
                     className="relative flex items-center text-gray-700 hover:text-gray-900 font-medium transition-colors"
                   >
                     <FaRegCalendarAlt className="mr-2 h-6 w-6" />
-                    {/* <span>My Bookings</span> */}
                     {bookingCount > 0 && (
                       <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full">
                         {bookingCount}
@@ -247,6 +360,7 @@ function Navbar() {
                 className="w-full py-2 pl-9 pr-3 text-sm font-semibold rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
               <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              {renderSuggestions(true)}
             </div>
           </div>
         </div>
@@ -279,19 +393,6 @@ function Navbar() {
                 >
                   Contact
                 </Link>
-                {/* <Link
-                  to="/bookings"
-                  className="flex items-center gap-2 text-gray-700 hover:text-gray-900 font-medium"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <FaRegCalendarAlt className="h-5 w-5" />
-                  <span>My Bookings</span>
-                  {bookingCount > 0 && (
-                    <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold text-white bg-red-600 rounded-full">
-                      {bookingCount}
-                    </span>
-                  )}
-                </Link> */}
               </>
             )}
             {role === "admin" && (

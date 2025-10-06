@@ -6,6 +6,7 @@ import Login from "./pages/auth/Login/index";
 import Register from "./pages/auth/Register/index";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import PackageDetail from "./pages/PackageDetail";
 import AdminRoute from "./routes/AdminRoute";
 import UserRoute from "./routes/UserRoute";
 import Profile from "./pages/Profile";
@@ -31,6 +32,7 @@ function App() {
           <Route path="/tour-travels" element={<TourTravels />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/package/:id" element={<PackageDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Register />} />
           {/* User Protected Routes */}
