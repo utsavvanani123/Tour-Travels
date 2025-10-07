@@ -9,7 +9,6 @@ function Navbar() {
   const dispatch = useDispatch();
   const { isLoggedIn, user } = useSelector((state) => state.user);
   const bookingCount = useSelector((state) => state.booking?.count ?? 0);
-  console.log(bookingCount)
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");

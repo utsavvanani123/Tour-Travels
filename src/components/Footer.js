@@ -10,6 +10,7 @@ import {
 // Assuming SocialIcon and FooterLinkColumn are imported
 import SocialIcon from "./SocialIcon";
 import FooterLinkColumn from "../components/FooterLinkColumn ";
+import { getUserRole } from "../utility/auth";
 
 const quickLinks = ["Tour and Travels", "About", "Contact", "My Bookings"];
 
