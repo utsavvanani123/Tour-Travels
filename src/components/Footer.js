@@ -10,6 +10,7 @@ import {
 // Assuming SocialIcon and FooterLinkColumn are imported
 import SocialIcon from "./SocialIcon";
 import FooterLinkColumn from "../components/FooterLinkColumn ";
+import { getUserRole } from "../utility/auth";
 
 const quickLinks = ["Tour and Travels", "About", "Contact", "My Bookings"];
 
@@ -25,6 +26,12 @@ const destinations = [
 ];
 
 const Footer = () => {
+  const role = getUserRole();
+
+  if (role === "admin") {
+    return null;
+  }
+
   return (
     <footer className="bg-gray-900 text-white pt-10 pb-4">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between">
