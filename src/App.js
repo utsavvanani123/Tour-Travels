@@ -1,4 +1,11 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import Navbar from "./components/Navbar";
 import TourTravels from "./pages/TourTravels";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -16,7 +23,6 @@ import Contacts from "./pages/admin/Contacts";
 import Users from "./pages/admin/Users";
 import AdminBookings from "./pages/admin/Bookings";
 import Footer from "./components/Footer";
-
 function App() {
   return (
     <Router>
@@ -60,7 +66,7 @@ function App() {
               </AdminRoute>
             }
           />
-            <Route
+          <Route
             path="/admin/add-package"
             element={
               <AdminRoute>
@@ -68,7 +74,7 @@ function App() {
               </AdminRoute>
             }
           />
-           <Route
+          <Route
             path="/admin/packages"
             element={
               <AdminRoute>
@@ -76,7 +82,7 @@ function App() {
               </AdminRoute>
             }
           />
-           <Route
+          <Route
             path="/admin/contacts"
             element={
               <AdminRoute>
@@ -84,7 +90,7 @@ function App() {
               </AdminRoute>
             }
           />
-           <Route
+          <Route
             path="/admin/users"
             element={
               <AdminRoute>
@@ -92,7 +98,7 @@ function App() {
               </AdminRoute>
             }
           />
-           <Route
+          <Route
             path="/admin/bookings"
             element={
               <AdminRoute>
@@ -102,14 +108,19 @@ function App() {
           />
 
           {/* Catch All */}
-          <Route path="*" element={
-            <div className="flex items-center justify-center min-h-[60vh]">
-              <h2 className="text-3xl font-bold text-gray-600">404 | Page Not Found</h2>
-            </div>
-          } />
+          <Route
+            path="*"
+            element={
+              <div className="flex items-center justify-center min-h-[60vh]">
+                <h2 className="text-3xl font-bold text-gray-600">
+                  404 | Page Not Found
+                </h2>
+              </div>
+            }
+          />
         </Routes>
       </div>
-      <Footer/>
+      <Footer />
     </Router>
   );
 }

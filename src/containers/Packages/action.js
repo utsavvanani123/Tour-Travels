@@ -1,7 +1,7 @@
 import api from "../../api/axios";
 
-export const getPackages = async () => {
-  const res = await api.get("/packages");
+export const getPackages = async (requestPayload = {}) => {
+  const res = await api.post("/packages", requestPayload);
   return res.data;
 };
 
@@ -24,4 +24,3 @@ export const deletePackage = async (id) => {
   const res = await api.delete(`/packages/${id}`);
   return res.data;
 };
-

@@ -22,7 +22,7 @@ function AdminDashboard() {
       try {
         const [usersRes, packagesRes, contactsRes] = await Promise.all([
           axios.get("/users"),      // admin protected (via /api/users)
-          axios.get("/packages"),    // public list
+          axios.post("/packages"),    // public list
           axios.get("/contacts"),    // admin protected
         ]);
         setCounts({
